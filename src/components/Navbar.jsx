@@ -4,11 +4,13 @@ import { STEELFLOW_URL } from '../utils/links'
 import { getWhatsAppUrl } from '../utils/whatsapp'
 
 const links = [
+  ['EMT IA', '/ia'],
   ['EMT ERP', '/sistema-gestao'],
   ['EMT CRM', '/crm'],
   ['SteelFlow', STEELFLOW_URL],
   ['Como trabalhamos', '/#como-trabalhamos'],
   ['Sobre', '/#sobre'],
+  ['Avaliações', '/#avaliacoes'],
 ]
 const zap = getWhatsAppUrl('Olá! Gostaria de conversar sobre um sistema para minha empresa.')
 
@@ -50,9 +52,9 @@ export default function Navbar() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 text-claro transition-colors duration-300 ${solido ? 'bg-noite' : ''}`}>
       {!solido && <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-noite from-30% via-noite/80 via-65% to-transparent transition-opacity duration-300 ${rolou ? 'opacity-100' : 'opacity-0'}`} />}
-      <nav className="flex h-[76px] items-center px-5 sm:px-8 lg:px-14" aria-label="Principal">
+      <nav className="flex h-[76px] items-center gap-6 px-5 sm:px-8 lg:px-14" aria-label="Principal">
         <Link to="/" onClick={() => { fechar(); if (pathname === '/' && !hash) window.scrollTo(0, 0) }} className="flex-1 text-2xl font-bold tracking-[-0.04em]">EMT</Link>
-        <div className="hidden items-center gap-8 lg:flex">
+        <div className="hidden items-center gap-5 lg:flex xl:gap-8">
           {links.map(([nome, destino]) => <Item key={nome} nome={nome} destino={destino} className="text-[0.95rem] text-gelo transition-colors hover:text-white" />)}
         </div>
         <div className="hidden flex-1 items-center justify-end gap-6 lg:flex">

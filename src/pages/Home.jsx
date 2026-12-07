@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
 import Botao from '../components/Botao'
+import Avaliacoes from '../components/Avaliacoes'
 import Contato from '../components/Contato'
 import Footer from '../components/Footer'
 import Galpao from '../components/galpao/Galpao'
 import Janela from '../components/Janela'
 import { Palco } from '../components/PaginaProduto'
 import { STEELFLOW_URL } from '../utils/links'
+import { frentes } from '../data/produtos'
 
 const etapas = [
   ['Diagnóstico', 'do que você precisa: objetivo, prazo, público.'],
@@ -50,11 +52,34 @@ function PorDentro() {
   )
 }
 
+function Ia() {
+  return (
+    <section id="ia" className="px-5 pt-32 sm:px-8 lg:px-14 lg:pt-52">
+      <div className="grid items-end gap-8 lg:grid-cols-[1fr_26rem]">
+        <h2 className="titulo text-[clamp(2.5rem,5vw,5rem)]">EMT IA.<br /><span className="text-ia">Inteligência artificial integrada.</span></h2>
+        <div>
+          <p className="text-lg leading-relaxed text-nevoa">Assistente virtual, carteira digital e automações ligadas ao ERP e ao CRM que você já usa.</p>
+          <Botao to="/ia" tipo="suave" className="mt-7">Conhecer a EMT IA</Botao>
+        </div>
+      </div>
+      <dl className="mt-14 grid gap-x-12 sm:grid-cols-2 lg:mt-20">
+        {frentes.map(([nome, texto]) => (
+          <div key={nome} className="border-t border-white/10 py-5">
+            <dt className="text-lg text-claro">{nome}</dt>
+            <dd className="mt-1 leading-relaxed text-nevoa">{texto}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
 export default function Home() {
   return (
     <div className="bg-noite text-claro">
       <Galpao />
       <PorDentro />
+      <Ia />
 
       <section id="como-trabalhamos" className="px-5 pt-32 sm:px-8 lg:px-14 lg:pt-52">
         <div className="grid items-end gap-8 lg:grid-cols-[1fr_26rem]">
@@ -80,6 +105,7 @@ export default function Home() {
         </p>
       </section>
 
+      <Avaliacoes />
       <Contato />
       <Footer />
     </div>
