@@ -1,12 +1,14 @@
-import { lazy, Suspense, useLayoutEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import WhatsAppButton from './components/WhatsAppButton'
 import Home from './pages/Home'
+import { tocar } from './utils/som'
 
 const SitesPage = lazy(() => import('./pages/SitesPage'))
 const SystemPage = lazy(() => import('./pages/SystemPage'))
 const CrmPage = lazy(() => import('./pages/CrmPage'))
+const IaPage = lazy(() => import('./pages/IaPage'))
 
 function useInstantHashScroll() {
   const { pathname, hash } = useLocation()
@@ -51,6 +53,13 @@ function AppShell() {
   const isSitesPage = location.pathname === '/sites'
   useInstantHashScroll()
 
+  // clique em link ou botão faz um "tap" curto
+  useEffect(() => {
+    const clicou = (e) => e.target.closest('a, button') && tocar('tap')
+    document.addEventListener('click', clicou)
+    return () => document.removeEventListener('click', clicou)
+  }, [])
+
   return (
     <>
       <Navbar />
@@ -63,6 +72,7 @@ function AppShell() {
             <Route path="/projetos" element={<Navigate to="/sites" replace />} />
             <Route path="/sistema-gestao" element={<SystemPage />} />
             <Route path="/crm" element={<CrmPage />} />
+            <Route path="/ia" element={<IaPage />} />
           </Routes>
         </Suspense>
       </main>

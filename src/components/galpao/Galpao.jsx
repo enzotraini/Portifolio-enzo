@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { empresas, produtos } from '../../data/produtos'
 import { getWhatsAppUrl } from '../../utils/whatsapp'
 import Botao from '../Botao'
+import Marquee from '../Marquee'
+import Revelar from '../Revelar'
 
 const REDUZIR = '(prefers-reduced-motion: reduce)'
 function useMidia(consulta) {
@@ -76,7 +78,8 @@ export default function Galpao() {
 
     function rolar() {
       marcado = 0
-      const h = window.innerHeight
+      // altura fixa (svh): no celular innerHeight muda quando a barra do navegador some e a câmera pulava
+      const h = trechos[0].firstElementChild.offsetHeight
       const topo = el.getBoundingClientRect().top + window.scrollY
       const y = window.scrollY - topo
       // y em que cada trecho fica preso no meio; o hero é o topo e o corredor vem no fim dele
@@ -95,7 +98,12 @@ export default function Galpao() {
       })
     }
     const aoRolar = () => { if (!marcado) marcado = requestAnimationFrame(rolar) }
-    const aoMudar = () => { cena?.tamanho(canvas.clientWidth, canvas.clientHeight); rolar() }
+    let largura = 0, altura = 0
+    // a barra do celular dispara resize a cada passo; só refaz os buffers se o canvas mudou mesmo
+    const aoMudar = () => {
+      if (canvas.clientWidth !== largura || canvas.clientHeight !== altura) { largura = canvas.clientWidth; altura = canvas.clientHeight; cena?.tamanho(largura, altura) }
+      rolar()
+    }
     const aoMover = (e) => { if (e.pointerType === 'mouse') cena?.mouse((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1) }
     const olho = new IntersectionObserver(([e]) => cena?.ativo(e.isIntersecting))
 
@@ -103,6 +111,7 @@ export default function Galpao() {
     import('./cena').then(({ criar }) => {
       if (!vivo) return
       cena = criar(canvas, { leve, retrato, aoPronta: () => setPronta(true) })
+      largura = 0
       aoMudar()
       olho.observe(el)
     }).catch(() => vivo && setFalhou(true))
@@ -130,7 +139,7 @@ export default function Galpao() {
     <div ref={raiz} className={`relative ${anima ? 'galpao-vivo' : 'galpao-parado'}`}>
       {anima && (
         <div className="absolute inset-0" aria-hidden>
-          <div className="galpao-fundo sticky top-0 h-svh overflow-hidden">
+          <div className="galpao-fundo sticky top-0 h-lvh overflow-hidden">
             <canvas key={String(retrato)} ref={tela} className={`block h-full w-full transition-opacity duration-1000 ${pronta ? 'opacity-100' : 'opacity-0'}`} />
           </div>
         </div>
@@ -140,10 +149,10 @@ export default function Galpao() {
         <div className="trecho-hero sticky top-0 flex h-svh flex-col justify-end px-5 pb-[7svh] sm:px-8 lg:px-14">
           <div>
             <h1 className="titulo text-[clamp(2.9rem,8.8vw,9.5rem)]">
-              Software que roda <br className="hidden sm:block" />a sua operação.
+              <Revelar>{['Software que roda ', <br key="br" className="hidden sm:block" />, 'a sua operação ', ['com IA.', 'text-ia']]}</Revelar>
             </h1>
             <div className="mt-8 flex flex-wrap items-center gap-x-12 gap-y-6">
-              <p className="max-w-[29rem] text-lg leading-normal text-gelo">EMT ERP, EMT CRM e SteelFlow: gestão, comercial e chão de fábrica ligados ao mesmo ERP.</p>
+              <p className="max-w-[29rem] text-lg leading-normal text-gelo">EMT ERP, EMT CRM e SteelFlow: gestão, comercial e chão de fábrica ligados ao mesmo ERP, com inteligência artificial integrada.</p>
               <div className="flex flex-wrap gap-2.5">
                 <Botao href={getWhatsAppUrl('Olá! Gostaria de conversar sobre um sistema para minha empresa.')}>Falar no WhatsApp</Botao>
                 <Botao href="#erp" tipo="suave">Conhecer os sistemas</Botao>
@@ -163,11 +172,9 @@ export default function Galpao() {
       </Trecho>
 
       <Trecho lado="baixo" altura="h-[150svh]" classe="trecho-portao">
-        <div className="mx-auto max-w-5xl text-center lg:mt-auto lg:pb-[6svh]">
+        <div className="mx-auto w-full max-w-5xl min-w-0 text-center lg:mt-auto lg:pb-[6svh]">
           <h2 className="titulo text-[clamp(2rem,3.6vw,3.6rem)]">Empresas com as quais trabalhamos</h2>
-          <ul className="mt-6 flex flex-wrap justify-center gap-x-7 gap-y-1.5 text-gelo sm:text-lg">
-            {empresas.map((e) => <li key={e}>{e}</li>)}
-          </ul>
+          <Marquee itens={empresas} className="mt-6 text-gelo sm:text-lg" />
         </div>
       </Trecho>
     </div>
