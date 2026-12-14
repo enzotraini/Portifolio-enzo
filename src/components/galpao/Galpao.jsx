@@ -1,33 +1,11 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { empresas, produtos } from '../../data/produtos'
+import { REDUZIR, limite, temWebgl, useMidia } from '../../utils/midia'
 import { getWhatsAppUrl } from '../../utils/whatsapp'
 import Botao from '../Botao'
 import Marquee from '../Marquee'
 import Revelar from '../Revelar'
 
-const REDUZIR = '(prefers-reduced-motion: reduce)'
-function useMidia(consulta) {
-  return useSyncExternalStore(
-    (avisar) => {
-      const mq = window.matchMedia(consulta)
-      mq.addEventListener('change', avisar)
-      return () => mq.removeEventListener('change', avisar)
-    },
-    () => window.matchMedia(consulta).matches,
-  )
-}
-
-let webgl
-function temWebgl() {
-  if (webgl === undefined) {
-    const gl = document.createElement('canvas').getContext('webgl2')
-    webgl = Boolean(gl)
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
-  }
-  return webgl
-}
-
-const limite = (v) => Math.min(1, Math.max(0, v))
 // A câmera para no meio de cada trecho: o texto fica parado para ser lido.
 const parar = (f) => { const t = limite((f - 0.2) / 0.6); return t * t * (3 - 2 * t) }
 

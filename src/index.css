@@ -245,3 +245,380 @@
   .acesa-a, .acesa-b, .curtiu { animation: none; }
   .post:hover { transform: none; }
 }
+
+/* ── EMT Imagine: a página de Sites é o motion ─────────────────────────────────────────────
+   --u é uma unidade do quadro do filme (1920×1080; em retrato, 1080×1920). O JS grava o valor
+   em px; o min() abaixo vale só até ele rodar. Posições e tamanhos vêm do código do motion. */
+.imagine {
+  --u: min(calc(100vw / 1920), calc(100svh / 1080));
+  --cx: 960;
+  --cy: 540;
+  background: #f8faff;
+  color: #191924;
+}
+.imagine .palco {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+  cursor: var(--seta, auto);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.imagine .palco :is(a, button, input) {
+  cursor: inherit;
+}
+.imagine .camada {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  visibility: hidden;
+}
+.imagine .quadro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--cx) * 2 * var(--u));
+  height: calc(var(--cy) * 2 * var(--u));
+  translate: -50% -50%;
+}
+/* um elemento do filme: x, y e tamanho em unidades do quadro */
+.imagine .f {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  font-size: calc(var(--s, 26) * var(--u));
+  line-height: 1;
+  white-space: nowrap;
+}
+.imagine .f-c { translate: -50% 0; }
+.imagine .f-d { translate: -100% 0; }
+.imagine .serifa { font-family: Baskerville, Baskervville, Georgia, serif; }
+.imagine .redonda { font-family: "Arial Rounded MT Bold", Fredoka, system-ui, sans-serif; }
+@media (max-aspect-ratio: 1/1) {
+  .imagine {
+    --u: min(calc(100vw / 1080), calc(100svh / 1920));
+    --cx: 540;
+    --cy: 960;
+  }
+  .imagine .f {
+    left: calc(var(--rx, var(--x)) * var(--u));
+    top: calc(var(--ry, var(--y)) * var(--u));
+    font-size: calc(var(--rs, var(--s, 26)) * var(--u));
+  }
+  .imagine .so-paisagem { display: none; }
+}
+
+/* o palco claro da abertura, da parede e do final */
+.imagine .fundo-palco {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle calc(914 * var(--u)) at calc(50% + 617 * var(--u)) calc(50% + 277 * var(--u)), rgba(194, 203, 255, 0.46), rgba(194, 203, 255, 0.18) 50%, transparent),
+    radial-gradient(circle calc(813 * var(--u)) at calc(50% - 662 * var(--u)) calc(50% + 351 * var(--u)), rgba(154, 230, 255, 0.24), rgba(154, 230, 255, 0.1) 50%, transparent),
+    radial-gradient(circle calc(725 * var(--u)) at calc(50% + 818 * var(--u)) calc(50% - 499 * var(--u)), rgba(255, 223, 231, 0.53), rgba(255, 223, 231, 0.21) 50%, transparent),
+    #f8faff;
+}
+.imagine .fundo-palco::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-140 * var(--u));
+  background: radial-gradient(circle calc(1010 * var(--u)) at calc(50% - 525 * var(--u)) calc(50% - 441 * var(--u)), rgba(255, 255, 255, 0.91), rgba(255, 255, 255, 0.36) 50%, transparent);
+  animation: imagine-vai 3.7s ease-in-out infinite alternate;
+}
+@keyframes imagine-vai {
+  from { transform: translateX(calc(-110 * var(--u))); }
+  to { transform: translateX(calc(110 * var(--u))); }
+}
+@media (max-aspect-ratio: 1/1) {
+  .imagine .fundo-palco {
+    background:
+      radial-gradient(circle calc(914 * var(--u)) at calc(50% + 449 * var(--u)) calc(50% + 413 * var(--u)), rgba(194, 203, 255, 0.46), rgba(194, 203, 255, 0.18) 50%, transparent),
+      radial-gradient(circle calc(813 * var(--u)) at calc(50% - 394 * var(--u)) calc(50% + 362 * var(--u)), rgba(154, 230, 255, 0.24), rgba(154, 230, 255, 0.1) 50%, transparent),
+      radial-gradient(circle calc(725 * var(--u)) at calc(50% + 386 * var(--u)) calc(50% - 753 * var(--u)), rgba(255, 223, 231, 0.53), rgba(255, 223, 231, 0.21) 50%, transparent),
+      #f8faff;
+  }
+  .imagine .fundo-palco::before {
+    background: radial-gradient(circle calc(1010 * var(--u)) at calc(50% - 105 * var(--u)) calc(50% - 861 * var(--u)), rgba(255, 255, 255, 0.91), rgba(255, 255, 255, 0.36) 50%, transparent);
+  }
+}
+
+/* luz que acompanha a borda das trocas de cena, e o anel de cada clique */
+.imagine .luz {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.imagine .anel {
+  position: absolute;
+  width: calc(218 * var(--u));
+  height: calc(218 * var(--u));
+  margin: calc(-109 * var(--u));
+  border: calc(5 * var(--u)) solid #385af6;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Abertura: em retrato o filme encolhe o quadro deitado e o centra mais abaixo */
+.imagine .deitado {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(1920 * var(--u));
+  height: calc(1080 * var(--u));
+}
+@media (max-aspect-ratio: 1/1) {
+  .imagine .deitado {
+    left: calc(-438 * var(--u));
+    top: calc(376 * var(--u));
+    scale: 0.735;
+  }
+}
+.imagine .caixa {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  translate: -50% -50%;
+  border-radius: calc(var(--r) * var(--u));
+  background: #fff;
+  box-shadow: 0 calc(37 * var(--u)) calc(84 * var(--u)) rgba(83, 102, 187, 0.22), inset 0 0 0 calc(2.5 * var(--u)) rgba(213, 219, 241, 0.6);
+  overflow: clip;
+}
+.imagine .grupo {
+  position: absolute;
+  inset: 0;
+}
+.imagine .cursor-texto {
+  display: inline-block;
+  width: calc(4 * var(--u));
+  height: 1.09em;
+  margin-left: 0.03em;
+  border-radius: calc(2 * var(--u));
+  background: #385af6;
+  vertical-align: -0.2em;
+}
+.imagine .cursor-texto.pisca { animation: imagine-pisca 1.1s steps(1) infinite; }
+@keyframes imagine-pisca { 50% { opacity: 0; } }
+
+/* peças que se repetem nas cenas */
+.imagine .pilula {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  border-radius: calc(var(--h) * var(--u));
+  font-weight: 500;
+}
+.imagine .amostra {
+  width: calc(80 * var(--u));
+  height: calc(80 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--cor) calc(29.5 * var(--u)), rgba(25, 25, 36, 0.14) calc(30 * var(--u)), rgba(255, 255, 255, 0.87) calc(30.6 * var(--u)), rgba(255, 255, 255, 0.87) calc(35 * var(--u)), transparent calc(35.6 * var(--u)));
+  transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.imagine .amostra::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+.imagine .amostra[aria-pressed="true"] { box-shadow: inset 0 0 0 calc(3 * var(--u)) currentColor; }
+.imagine .amostra:hover { scale: 1.1; }
+@media (max-aspect-ratio: 1/1) {
+  .imagine .pilula {
+    width: calc(var(--rw, var(--w)) * var(--u));
+    height: calc(var(--rh, var(--h)) * var(--u));
+  }
+}
+
+.imagine .linha { width: calc(var(--w) * var(--u)); }
+@media (max-aspect-ratio: 1/1) {
+  .imagine .r-centro { translate: -50% 0; }
+  .imagine .linha { width: calc(var(--rw, var(--w)) * var(--u)); }
+  .imagine .orb { left: calc(50% + (var(--rx, var(--x)) - var(--cx)) * var(--u)); }
+}
+
+/* bolhas: sobem sem parar e balançam para os lados (orb() em base.h) */
+.imagine .orb {
+  position: absolute;
+  top: 0;
+  left: calc(50% + (var(--x) - var(--cx)) * var(--u));
+  width: calc(var(--d) * var(--u));
+  height: calc(var(--d) * var(--u));
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 27%, rgba(255, 255, 255, 0.6), transparent 34%),
+    radial-gradient(circle at 68% 70%, rgba(var(--tom, 255, 255, 255), 0.4), transparent 36%),
+    rgba(var(--tom, 255, 255, 255), 0.11);
+  box-shadow: inset 0 0 0 calc(var(--d) * 0.014 * var(--u)) rgba(255, 255, 255, 0.58);
+  opacity: var(--a, 0.71);
+}
+.imagine .orb::after {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  border: calc(var(--d) * 0.045 * var(--u)) solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.9);
+  rotate: -50deg;
+  clip-path: polygon(30% 0, 70% 0, 70% 30%, 30% 30%);
+}
+.imagine .orb.sobe {
+  animation: imagine-sobe var(--dur, 17s) linear var(--atraso, 0s) infinite, imagine-balanca 3.14s ease-in-out var(--atraso, 0s) infinite alternate;
+}
+@keyframes imagine-sobe {
+  from { translate: 0 108svh; }
+  to { translate: 0 -16svh; }
+}
+@keyframes imagine-balanca {
+  from { transform: translateX(calc(-34 * var(--u))); }
+  to { transform: translateX(calc(34 * var(--u))); }
+}
+
+/* Soda */
+.imagine .soda-fundo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle calc(593 * var(--u)) at calc(50% + 420 * var(--u)) calc(50% - 40 * var(--u)), rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.17) 50%, transparent),
+    radial-gradient(circle calc(1400 * var(--u)) at calc(50% - 726 * var(--u)) calc(50% - 375 * var(--u)), rgba(255, 255, 255, 0.33), rgba(255, 255, 255, 0.13) 50%, transparent),
+    linear-gradient(149deg, var(--claro), var(--escuro));
+}
+/* Ocean: até o canvas chegar, um mar parado */
+.imagine .ocean-fundo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 62% 0, #7fe3e3, transparent), linear-gradient(#2a9ba6, #0b5f76);
+}
+/* Forma: parede de gesso com a luz da janela e o chão claro */
+.imagine .forma-parede {
+  position: absolute;
+  inset: 0 calc(-70 * var(--u));
+  background: linear-gradient(118.9deg, #d0c2b3 calc(50% - 697 * var(--u)), #e6dcd0 calc(50% - 568 * var(--u)), #e6dcd0 calc(50% - 277 * var(--u)), #dccfc2 calc(50% - 227 * var(--u)), #e6dcd0 calc(50% - 177 * var(--u)), #e6dcd0 calc(50% + 177 * var(--u)), #d0c2b3 calc(50% + 329 * var(--u)));
+  animation: imagine-janela 6.76s ease-in-out infinite alternate;
+}
+@keyframes imagine-janela {
+  from { transform: translateX(calc(-48 * var(--u))); }
+  to { transform: translateX(calc(48 * var(--u))); }
+}
+.imagine .forma-chao {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent calc(50% + 130 * var(--u)), #ece2d7 calc(50% + 400 * var(--u)));
+}
+/* Aura */
+.imagine .aura-fundo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse calc(804 * var(--u)) calc(764 * var(--u)) at calc(50% + 490 * var(--u)) calc(50% - 89 * var(--u)), rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.29) 50%, transparent),
+    radial-gradient(circle calc(1400 * var(--u)) at calc(50% - 726 * var(--u)) calc(50% - 375 * var(--u)), rgba(255, 255, 255, 0.33), rgba(255, 255, 255, 0.13) 50%, transparent),
+    linear-gradient(149deg, #f9f5ff, #c4b7fa);
+}
+/* o controle de verdade fica invisível por cima do desenhado; o polegar tem o tamanho do botão do filme,
+   então o dedo e o desenho andam juntos */
+.imagine .som {
+  position: absolute;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  left: calc((var(--x) + 72) * var(--u));
+  top: calc((var(--y) - 30) * var(--u));
+  width: calc(383 * var(--u));
+  height: calc(67 * var(--u));
+}
+.imagine .som::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: calc(41 * var(--u));
+  height: calc(67 * var(--u));
+}
+.imagine .som::-moz-range-thumb {
+  width: calc(41 * var(--u));
+  height: calc(67 * var(--u));
+  border: 0;
+}
+.imagine .som:focus-visible + .som-trilho { outline: 2px solid #7ea9ff; outline-offset: calc(14 * var(--u)); }
+.imagine .som-trilho {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(493 * var(--u));
+  height: calc(7 * var(--u));
+  border-radius: calc(3 * var(--u));
+  background: linear-gradient(90deg, #6b46db calc((92 + 342 * var(--f)) * var(--u)), rgba(255, 255, 255, 0.81) 0);
+  pointer-events: none;
+}
+.imagine .som-trilho::after {
+  content: "";
+  position: absolute;
+  left: calc((72 + 342 * var(--f)) * var(--u));
+  top: calc(-17 * var(--u));
+  width: calc(41 * var(--u));
+  height: calc(41 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(circle, #714bed calc(9 * var(--u)), #fff calc(9.6 * var(--u)));
+  box-shadow: 0 calc(4 * var(--u)) calc(17 * var(--u)) rgba(55, 41, 170, 0.32);
+}
+/* Parede: dez janelas de navegador */
+.imagine .janela {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(1816 * var(--u));
+  height: calc(1012 * var(--u));
+  margin: calc(-506 * var(--u)) calc(-908 * var(--u));
+  will-change: transform;
+}
+.imagine .janela > div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(42 * var(--u));
+  background: #fff;
+  box-shadow: 0 calc(43 * var(--u)) calc(85 * var(--u)) rgba(56, 73, 121, 0.23);
+  transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.imagine .janela:hover > div { scale: 1.05; }
+.imagine .janela img {
+  position: absolute;
+  left: calc(3 * var(--u));
+  top: calc((1 + 61 * var(--k)) * var(--u));
+  width: calc(1810 * var(--u));
+  height: calc((1006 - 61 * var(--k)) * var(--u));
+  border-radius: calc(40 * var(--u));
+  object-fit: fill;
+}
+@media (max-aspect-ratio: 1/1) {
+  .imagine .soda-fundo {
+    background:
+      radial-gradient(circle calc(697 * var(--u)) at calc(50% + 28 * var(--u)) calc(50% - 2 * var(--u)), rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.17) 50%, transparent),
+      radial-gradient(circle calc(1400 * var(--u)) at calc(50% - 306 * var(--u)) calc(50% - 795 * var(--u)), rgba(255, 255, 255, 0.33), rgba(255, 255, 255, 0.13) 50%, transparent),
+      linear-gradient(149deg, var(--claro), var(--escuro));
+  }
+  .imagine .forma-parede {
+    background: linear-gradient(99.9deg, #d0c2b3 calc(50% - 441 * var(--u)), #e6dcd0 calc(50% - 360 * var(--u)), #e6dcd0 calc(50% - 176 * var(--u)), #dccfc2 calc(50% - 144 * var(--u)), #e6dcd0 calc(50% - 112 * var(--u)), #e6dcd0 calc(50% + 112 * var(--u)), #d0c2b3 calc(50% + 208 * var(--u)));
+  }
+  .imagine .forma-chao { background: linear-gradient(transparent calc(50% + 230 * var(--u)), #ece2d7 calc(50% + 710 * var(--u))); }
+  .imagine .aura-fundo {
+    background:
+      radial-gradient(ellipse calc(804 * var(--u)) calc(764 * var(--u)) at calc(50% + 80 * var(--u)) calc(50% - 183 * var(--u)), rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.29) 50%, transparent),
+      radial-gradient(circle calc(1400 * var(--u)) at calc(50% - 306 * var(--u)) calc(50% - 795 * var(--u)), rgba(255, 255, 255, 0.33), rgba(255, 255, 255, 0.13) 50%, transparent),
+      linear-gradient(149deg, #f9f5ff, #c4b7fa);
+  }
+  .imagine .som {
+    left: calc((var(--rx) + 72) * var(--u));
+    top: calc((var(--ry) - 30) * var(--u));
+  }
+  .imagine .som-trilho {
+    left: calc(var(--rx) * var(--u));
+    top: calc(var(--ry) * var(--u));
+  }
+}

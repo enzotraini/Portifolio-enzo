@@ -49,8 +49,6 @@ function useInstantHashScroll() {
 }
 
 function AppShell() {
-  const location = useLocation()
-  const isSitesPage = location.pathname === '/sites'
   useInstantHashScroll()
 
   // clique em link ou botão faz um "tap" curto
@@ -63,8 +61,8 @@ function AppShell() {
   return (
     <>
       <Navbar />
-      {!isSitesPage && <WhatsAppButton />}
-      <main className={`relative z-10 w-full max-w-[100vw] ${isSitesPage ? 'bg-[var(--color-void)]' : 'overflow-x-clip bg-noite'}`}>
+      <WhatsAppButton />
+      <main className="relative z-10 w-full max-w-[100vw] overflow-x-clip bg-noite">
         <Suspense fallback={<div className="min-h-svh" />}>
           <Routes>
             <Route path="/" element={<Home />} />
