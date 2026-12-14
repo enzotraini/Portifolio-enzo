@@ -197,7 +197,7 @@ export function criar(canvas, { leve = false, retrato = false, aoPronta } = {}) 
     ? new THREE.Mesh(new THREE.PlaneGeometry(30, 130), new THREE.MeshStandardMaterial({ color: 0x0b1119, metalness: .6, roughness: .34 }))
     : new Reflector(new THREE.PlaneGeometry(30, 130), { textureWidth: 960, textureHeight: 600, shader: PISO, clipBias: .002 }); piso.rotation.x = -Math.PI / 2; piso.position.set(0, 0, -45); cena.add(piso)
 
-  const comp = new EffectComposer(gl, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: leve ? 0 : 4 }))
+  const comp = new EffectComposer(gl, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: leve ? 2 : 4 }))
   comp.addPass(new RenderPass(cena, cam))
   comp.addPass(new UnrealBloomPass(new THREE.Vector2(4, 4), .38, .75, 1))
   comp.addPass(new OutputPass())
@@ -214,15 +214,15 @@ export function criar(canvas, { leve = false, retrato = false, aoPronta } = {}) 
   const cx = curva(0), cl = curva(3), V = new THREE.Vector3(), L = new THREE.Vector3()
   const FIM_K = K.length - 1
   let p = 0, alvo = 0, mx = 0, my = 0, ax = 0, ay = 0, ult = performance.now(), raf = 0, ativo = true, vivo = true
-  let W = 1, H = 1, dpr = Math.min(window.devicePixelRatio, leve ? 1 : 1.5), lentos = 0, primeiro = true
+  let W = 1, H = 1, dpr = Math.min(window.devicePixelRatio, leve ? 1.25 : 1.5), lentos = 0, primeiro = true
 
   function quadro(agora) {
     raf = 0
     if (!vivo || !ativo) return
     raf = requestAnimationFrame(quadro)
     const bruto = (agora - ult) / 1000, dt = Math.min(.05, bruto); ult = agora; tempo.value += dt
-    // aparelho não aguenta: baixa a resolução aos poucos
-    lentos = bruto > .03 && bruto < .2 ? lentos + 1 : Math.max(0, lentos - 1)
+    // aparelho não aguenta (abaixo de ~22 quadros por segundo; 30 fixos, como no modo economia, não contam): baixa a resolução aos poucos
+    lentos = bruto > .045 && bruto < .2 ? lentos + 1 : Math.max(0, lentos - 1)
     if (lentos > 60 && dpr > .75) { dpr = Math.max(.75, dpr * .85); lentos = 0; ajustar() }
     p += (alvo - p) * (1 - Math.exp(-dt * 3.4)); ax += (mx - ax) * dt * 2; ay += (my - ay) * dt * 2
 

@@ -62,7 +62,7 @@ function AppShell() {
     <>
       <Navbar />
       <WhatsAppButton />
-      <main className="relative z-10 w-full max-w-[100vw] overflow-x-clip bg-noite">
+      <main className="relative z-10 w-full max-w-[100vw] bg-noite">
         <Suspense fallback={<div className="min-h-svh" />}>
           <Routes>
             <Route path="/" element={<Home />} />
