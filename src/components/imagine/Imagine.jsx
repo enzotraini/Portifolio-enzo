@@ -97,6 +97,7 @@ function Vivo({ retrato, aoFalhar }) {
     let vivasAgora = ''
     let quadro = 0
     let lentos = 0
+    let primeiro = true
 
     if (window.matchMedia('(pointer: fine)').matches) el.style.setProperty('--seta', seta())
 
@@ -187,7 +188,10 @@ function Vivo({ retrato, aoFalhar }) {
       const caixa = el.getBoundingClientRect()
       const p = limite(-caixa.top / (caixa.height - est.h))
       // no topo da página a abertura toca sozinha; depois é a rolagem que manda
-      const T = est.T = p > 0.0004 ? T0 + p * (TFIM - T0) : Math.min(rel, T0)
+      const alvo = p > 0.0004 ? T0 + p * (TFIM - T0) : Math.min(rel, T0)
+      // o filme persegue a rolagem em vez de copiá-la: a roda do mouse e o dedo andam aos trancos, e 1:1 isso vira tremor
+      const T = est.T = primeiro ? alvo : est.T + (alvo - est.T) * (1 - Math.exp(-est.dt * 9))
+      primeiro = false
       const eu = pessoa.current
 
       let nomes = ''
